@@ -1,0 +1,26 @@
+# Local builds and game assets
+/build/
+/candidate-695/
+*.jar
+*.zip
+*.class
+*.bin
+*.log
+*.log.*
+*.jfr
+*.hprof
+*.mca
+*.nbt
+*.dat
+/mods/
+/libraries/
+/logs/
+/world/
+/World/
+/evidence/
+.env*
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+.DS_Store
