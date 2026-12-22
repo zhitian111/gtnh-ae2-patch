@@ -1,8 +1,16 @@
-# GTNH AE2 Patch v3
+# GTNH AE2 Patch v4
 
 [中文](README.md) · [License](LICENSE)
 
 Experimental server-side patch generator for **GT New Horizons 2.8.4**, Minecraft 1.7.10, AE2 rv3-beta-695-GTNH and AE2FC 1.4.120-gtnh. It targets repeated inventory scans during automatic crafting. It does not change storage layouts or GregTech structure checks.
+
+## Infinite power in v4
+
+When the current grid reports `getHasInfiniteStore() == true`, the controller returns zero external power demand without walking the energy network. This change applies only to `TileController.getFunnelPowerDemand(double)`. The controller checks the flag on every query and keeps the original finite-power and unavailable-grid behavior.
+
+**This shortcut is always active**, including in check mode and with `-Dgtnh284.ae2=off`. To remove it, restore stock AE2 or build [v3](https://github.com/zhitian111/gtnh-ae2-patch/tree/v3) after stopping the server. Build v4 directly from stock 695. It includes the v3 inventory changes.
+
+The offline suite exercises the actual controller method with ordinary power, 10,001 consecutive infinite-power queries, flag removal, a disconnected grid and a replacement grid. Check external power delivery before and after removing the infinite source on a test server.
 
 ## Build and test
 
@@ -21,7 +29,7 @@ The build needs Forge 1614 and Guava 17.0 in the launcher libraries. Tests also 
 2. Replace AE2 on the server with **only** `build/appliedenergistics2-rv3-beta-695-GTNH.jar`. Keep other copies outside the mods folder. Keep clients on original AE2. Never install the generator in mods.
 3. Start with the default check mode. Run representative crafting workloads. Review `[AE2-284]` and `[AE2-284-IF]` log lines. Run `python3 summarize.py server.log` for interface events. Redact coordinates and P2P frequencies before sharing. Missing samples are inconclusive.
 4. If visible and simulated counts disagree, avoid fast mode. Confirm actual deliveries, especially across subnets and write-only storage. Add JVM options before `-jar` and restart to change modes.
-5. Set `-Dgtnh284.ae2=off` to disable the optional behavior. For a full rollback stop the server, restore the original jar and remove the flags.
+5. Set `-Dgtnh284.ae2=off` to disable inventory optimizations and diagnostics. For a full rollback stop the server, restore the original jar and remove the flags.
 
 ## Modes and limitations
 

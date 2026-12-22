@@ -210,6 +210,29 @@ public final class BuildAE2Patch {
         if(matches[0]!=1||matches[1]!=1)throw new IllegalStateException("Unknown hash list "+Arrays.toString(matches));
         return result;
     }
+    static byte[] powerDemand(byte[] original) {
+        var cf = ClassFile.of();
+        var grid = ClassDesc.of("appeng.api.networking.energy.IEnergyGrid");
+        int[] hits = {0};
+        var bytes = cf.transformClass(cf.parse(original), ClassTransform.transformingMethodBodies(
+            m -> m.methodName().equalsString("getFunnelPowerDemand") && m.methodType().equalsString("(D)D"),
+            (b, element) -> {
+                b.with(element);
+                if (element instanceof InvokeInstruction call
+                        && call.owner().asInternalName().equals("appeng/me/helpers/AENetworkProxy")
+                        && call.name().equalsString("getEnergy")
+                        && call.typeSymbol().equals(MethodTypeDesc.of(grid))) {
+                    // Keep the grid on the stack for the original finite path and its exception handler.
+                    var ordinary = b.newLabel();
+                    b.dup().invokeinterface(grid, "getHasInfiniteStore", MethodTypeDesc.of(ConstantDescs.CD_boolean))
+                        .ifeq(ordinary).pop().dconst_0().dreturn().labelBinding(ordinary);
+                    hits[0]++;
+                }
+            }));
+        if (hits[0] != 1) throw new IllegalStateException("Expected exactly one controller grid lookup");
+        return bytes;
+    }
+
     static String sha(byte[] bytes) throws Exception {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
@@ -236,6 +259,9 @@ public final class BuildAE2Patch {
                 } else if (e.getName().equals(CELLS)) {
                     data = cells(data);
                     ++changed;
+                } else if (e.getName().equals("appeng/tile/networking/TileController.class")) {
+                    data = powerDemand(data);
+                    ++changed;
                 } else if (e.getName().equals(CONTEXT)) {
                     data = context(data);
                     ++changed;
@@ -249,7 +275,7 @@ public final class BuildAE2Patch {
                 }
             }
         }
-        if (changed != 4) throw new IllegalStateException("Unexpected contents");
+        if (changed != 5) throw new IllegalStateException("Unexpected contents");
         return buffer.toByteArray();
     }
     public static void main(String[] args) throws Exception {
@@ -275,6 +301,6 @@ public final class BuildAE2Patch {
         Files.write(dest, patched, StandardOpenOption.CREATE_NEW);
         System.out.println("Input verified. Created " + dest);
         System.out.println("Candidate SHA-256 " + sha(patched));
-        System.out.println("Test copy only. Default mode is check. See README.");
+        System.out.println("Test copy only. Inventory mode is check. Infinite power shortcut is always enabled. See README.");
     }
 }

@@ -16,7 +16,7 @@ with ZipFile(stock) as a,ZipFile(patch) as b:
     assert set(a.namelist()) <= set(b.namelist())
     assert len(set(b.namelist())) == len(b.namelist())
     assert not [n for n in b.namelist() if n.startswith('net/minecraft/')]
-for cls,token in [('appeng.crafting.MECraftingInventory','MECraftingInventory(appeng.api.storage.IMEMonitor'),('appeng.crafting.v2.CraftingContext','CraftingContext(net.minecraft.world.World'),('appeng.helpers.MultiCraftingTracker','handleCrafting(int, long')]:
+for cls,token in [('appeng.tile.networking.TileController','getFunnelPowerDemand(double)'),('appeng.crafting.MECraftingInventory','MECraftingInventory(appeng.api.storage.IMEMonitor'),('appeng.crafting.v2.CraftingContext','CraftingContext(net.minecraft.world.World'),('appeng.helpers.MultiCraftingTracker','handleCrafting(int, long')]:
     x,y=methods(stock,cls),methods(patch,cls)
     changed=[k for k in x if x[k]!=y[k]]
     added=set(y)-set(x)

@@ -12,10 +12,12 @@ for jar,digest in [(stock,'1601d33565f40478a073327ab50f76a127063b8917e3a192e302d
     if hashlib.sha256(jar.read_bytes()).hexdigest()!=digest:raise SystemExit(f'Unexpected build {jar.name}')
     print('PASS pinned',jar.name)
 with ZipFile(candidate) as new, ZipFile(stock) as old:
-    assert all(new.read(n)==old.read(n) for n in old.namelist() if n.startswith(('appeng/parts/','appeng/tile/','appeng/api/','appeng/me/')))
+    protected = ('appeng/parts/', 'appeng/tile/', 'appeng/api/', 'appeng/me/')
+    changed = {n for n in old.namelist() if n.startswith(protected) and new.read(n) != old.read(n)}
+    assert changed == {'appeng/tile/networking/TileController.class'}, changed
     assert not any(n.startswith(('com/glodblock/','net/minecraftforge/','net/minecraft/')) for n in new.namelist() if n not in old.namelist())
     assert b'com/glodblock/' not in new.read('appeng/crafting/GTNH284Interface.class')
-    print('PASS unchanged AE2 endpoints, API, network and no bundled FC or platform classes')
+    print('PASS controller-only change in endpoints, API and network. No bundled FC or platform classes')
 
 cp=os.pathsep.join(map(str,[candidate,fc,forge]))
 @lru_cache(None)
@@ -57,3 +59,6 @@ assert dump(bus).count("MultiCraftingTracker.handleCrafting:")==2
 expect('appeng.crafting.GTNH284Interface',bus,'isActive:', 'getGrid:')
 expect('appeng.util.item.HashBasedItemList','gtnh284$mark','GTNH284AutoSnapshot.CELLS','ObjectOpenHashSet.get:')
 print('PASS fluid source, both export paths, hash filter')
+
+expect('appeng.api.networking.energy.IEnergyGrid', 'boolean getHasInfiniteStore();')
+expect('appeng.tile.networking.TileController', 'IEnergyGrid.getHasInfiniteStore:()Z', 'IEnergyGrid.getEnergyDemand:(D)D')

@@ -87,8 +87,36 @@ with TemporaryDirectory() as folder:
     with ZipFile(original) as a, ZipFile(candidate) as b:
         assert not b.testzip()
         assert set(b.namelist())-set(a.namelist()) == {'appeng/crafting/GTNH284AutoSnapshot.class','appeng/crafting/GTNH284Interface.class'}
-        assert {i for i in a.namelist() if a.read(i)!=b.read(i)} == {'appeng/util/item/HashBasedItemList.class','appeng/crafting/MECraftingInventory.class','appeng/helpers/MultiCraftingTracker.class','appeng/crafting/v2/CraftingContext.class'}
+        assert {i for i in a.namelist() if a.read(i)!=b.read(i)} == {'appeng/util/item/HashBasedItemList.class','appeng/crafting/MECraftingInventory.class','appeng/helpers/MultiCraftingTracker.class','appeng/crafting/v2/CraftingContext.class','appeng/tile/networking/TileController.class'}
         print('PASS digest, overwrite refusal, CRC and per-entry diff',len(a.namelist()),'->',len(b.namelist()))
+    power = wd / "power"
+    power.mkdir()
+
+    def make(name, body):
+        f = power / (name.split('.')[-1] + '.java')
+        f.write_text('package ' + name.rsplit('.', 1)[0] + '; public ' + body + chr(10))
+
+    make('appeng.api.networking.energy.IEnergyGrid','interface IEnergyGrid { double getEnergyDemand(double limit); boolean getHasInfiniteStore(); }')
+    make('appeng.me.GridAccessException','class GridAccessException extends Exception {}')
+    make('appeng.me.helpers.AENetworkProxy','''class AENetworkProxy {
+ public appeng.api.networking.energy.IEnergyGrid grid;
+ public boolean offline;
+ public appeng.api.networking.energy.IEnergyGrid getEnergy() throws appeng.me.GridAccessException {
+   if(offline)throw new appeng.me.GridAccessException();return grid;
+ }
+}''')
+    make('appeng.tile.grid.AENetworkPowerTile','''class AENetworkPowerTile {
+ public final appeng.me.helpers.AENetworkProxy proxy=new appeng.me.helpers.AENetworkProxy();
+ public appeng.me.helpers.AENetworkProxy getProxy(){return proxy;}
+ protected double getFunnelPowerDemand(double limit){return limit+0.375;}
+}''')
+
+    check([javac_bin, '--release', '8', '-d', power, *power.glob('*.java')], wd)
+    check([java_bin, root/'tests/PowerFixture.java', candidate, power], wd)
+    check([javac_bin, '--release', '17', '-cp', power, '-d', power, root/'tests/PowerBehavior.java'], wd)
+    for vm in jvms:
+        print(check([vm, '-Xverify:all', '-cp', power, 'PowerBehavior'], wd).strip())
+
     files = [root/'tests'/'Fluid.java',root/'tests'/'Cells.java',root/'tests'/'Smoke.java',root/'tests'/'Tracker.java',root/'tests'/'Interfaces.java']
     for name, body in types.items():
         pkg, simple = name.rsplit('.',1)
