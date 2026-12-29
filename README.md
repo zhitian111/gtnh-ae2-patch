@@ -1,10 +1,24 @@
-# GTNH AE2 Patch · v4
+# GTNH AE2 Patch · v5
 
 [English guide](README.en.md) · [构建脚本](build.py) · [离线测试](tests/) · [许可证](LICENSE)
 
 这个实验性服务端补丁用于 **GT New Horizons 2.8.4**。它针对自动补货反复扫描大型 ME 网络库存造成的长刻，也可加速部分查不到物品的精确查询。它不重排存储盘，不改变 GT 多方块结构检查，也不保证达到特定 TPS。
 
 仅适配 Minecraft 1.7.10 的 **AE2 rv3-beta-695-GTNH**。流体与二合一接口路径按 **AE2FC 1.4.120-gtnh** 验证。默认检查模式仍会执行模拟提取，并产生额外日志。请先在存档副本上验证。
+
+## v5 新增 AE2FC 流体样板终端优化
+
+v5 是仓库版本。AE2 生成器及产物仍与 [v4](https://github.com/zhitian111/gtnh-ae2-patch/tree/v4) 一致。新增的 [AE2FC 服务端补丁](terminal/README.md) 单独构建。已使用 AE2 v4 的服务器只需替换 AE2FC，客户端保留整合包原版。
+
+普通和增广流体样板终端会在下一次容器更新优先同步当前玩家存取的物品。后台库存变化默认每 8 tick 合并刷新，20 TPS 时约 0.4 秒。同一发包周期内重复更新同一种物品时保留最新数量。实际取物、编码和扣料仍走原有逻辑。持续操作时可能恢复到每刻刷新。
+
+在仓库根目录使用 JDK 25、Python 3 和 Bash 执行以下命令。输入必须是原版 AE2FC，输出目录必须尚不存在。下方的 `build.py` 只构建 AE2。
+
+```sh
+bash terminal/check.sh "/path/to/mods/ae2fc-1.4.120-gtnh.jar" build-next
+```
+
+产物位于 `terminal/build-next/ae2fc-1.4.120-gtnh.jar`。先备份并停服，保持同一模组只有一个 JAR。用 `-Dgtnh284.ae2fc.disableThrottle=true` 重启可停用终端限频和缓冲修正，完整撤销需恢复原版 AE2FC。详见[测试范围和部署步骤](terminal/README.md)。
 
 ## v4 的供能优化
 
@@ -14,7 +28,7 @@
 
 离线测试使用实际控制器方法，覆盖普通供电、连续 10,001 次无限供能查询、移除无限供能、网格不可访问和切换网格。部署时建议在副本中核对外部供电设备在接入和移除无限供能后的行为。
 
-## 从本地整合包构建
+## 从本地整合包构建 AE2
 
 需要 Python 3.10+、完整 JDK 25 和已经安装的 GTNH 2.8.4。以下为 Linux / PrismLauncher 示例。将三个路径替换为本机路径，`--jdk` 指向含有 `bin` 的目录。无需下载依赖或启动 Minecraft。
 

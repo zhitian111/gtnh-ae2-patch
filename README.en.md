@@ -1,8 +1,22 @@
-# GTNH AE2 Patch v4
+# GTNH AE2 Patch v5
 
 [中文](README.md) · [License](LICENSE)
 
 Experimental server-side patch generator for **GT New Horizons 2.8.4**, Minecraft 1.7.10, AE2 rv3-beta-695-GTNH and AE2FC 1.4.120-gtnh. It targets repeated inventory scans during automatic crafting. It does not change storage layouts or GregTech structure checks.
+
+## New in v5 · AE2FC pattern terminals
+
+The repository now includes a separate server patch for AE2FC 1.4.120-gtnh. The AE2 generator and output are unchanged from [v4](https://github.com/zhitian111/gtnh-ae2-patch/tree/v4). Existing v4 installations only need to replace AE2FC. Keep the original client.
+
+Both regular and extended fluid pattern terminals prioritize changes attributed to the current player on the next container update. Background changes are batched every eight ticks (about 400 ms at 20 TPS). The item packet buffer keeps the latest count for repeated changes in those windows. Continuous interaction may still request inventory every tick. Offline tests measured 50 list reads over 400 continuously dirty ticks per idle terminal, down from 400. This measures calls, not server tick time.
+
+From the repository root, use Bash, Python 3 and a full JDK 25 on PATH. Provide an absolute path to the original jar and a fresh output directory name.
+
+```sh
+bash terminal/check.sh "/path/to/mods/ae2fc-1.4.120-gtnh.jar" build-next
+```
+
+Test on a copy first. Stop the server, back up the original outside mods and replace it with `terminal/build-next/ae2fc-1.4.120-gtnh.jar`. Do not install duplicate jars. Restart with `-Dgtnh284.ae2fc.disableThrottle=true` to bypass both terminal changes. Restore stock AE2FC to roll back completely. The AE2 flags and build below are independent.
 
 ## Infinite power in v4
 
@@ -12,7 +26,7 @@ When the current grid reports `getHasInfiniteStore() == true`, the controller re
 
 The offline suite exercises the actual controller method with ordinary power, 10,001 consecutive infinite-power queries, flag removal, a disconnected grid and a replacement grid. Check external power delivery before and after removing the infinite source on a test server.
 
-## Build and test
+## Build and test AE2
 
 Use Python 3.10+, a full JDK 25 and a local installation of GTNH 2.8.4. The script reads local jars and verifies pinned inputs. It never installs the result or downloads dependencies.
 
