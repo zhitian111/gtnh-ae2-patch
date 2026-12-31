@@ -1,8 +1,26 @@
-# GTNH AE2 Patch v5
+# GTNH AE2 Patch v6
 
 [中文](README.md) · [License](LICENSE)
 
 Experimental server-side patch generator for **GT New Horizons 2.8.4**, Minecraft 1.7.10, AE2 rv3-beta-695-GTNH and AE2FC 1.4.120-gtnh. It targets repeated inventory scans during automatic crafting. It does not change storage layouts or GregTech structure checks.
+
+## v6 · AE2, GregTech and AE2FC
+
+[v6 documentation in Chinese](v6/README.md) · [Offline tests](v6/tests/)
+
+This version targets AE2 inventory notifications, GT ME item input buses, idle multiblock checks and cover iteration. AE2FC reuses the same monitor within one fluid transfer. Use GTNH 2.8.4 with GregTech 5.09.51.482. The v4 and v5 steps below produce intermediate files. Only install the three replacement jars from v6/build/candidate on the server. Clients keep their stock mods.
+
+Use a clean checkout, Bash, Python 3.10+, JDK 25 and Java 17. Adjust the Linux PrismLauncher paths below. Stop and back up the server before replacing jars. Test on a world copy first.
+
+```bash
+export P="$HOME/.local/share/PrismLauncher"
+export M="$P/instances/GT_New_Horizons_2.8.4_Java_17-25/.minecraft/mods"
+export JAVA17=/usr/lib/jvm/java-17-openjdk/bin/java
+export PATH="$P/java/java-runtime-epsilon/bin:$PATH"
+python3 build.py --jdk "$P/java/java-runtime-epsilon" --mods "$M" --libraries "$P/libraries" --test
+bash terminal/check.sh "$M/ae2fc-1.4.120-gtnh.jar" build
+bash v6/candidate.sh
+```
 
 ## New in v5 · AE2FC pattern terminals
 

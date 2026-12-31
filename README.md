@@ -1,10 +1,28 @@
-# GTNH AE2 Patch · v5
+# GTNH AE2 Patch · v6
 
 [English guide](README.en.md) · [构建脚本](build.py) · [离线测试](tests/) · [许可证](LICENSE)
 
 这个实验性服务端补丁用于 **GT New Horizons 2.8.4**。它针对自动补货反复扫描大型 ME 网络库存造成的长刻，也可加速部分查不到物品的精确查询。它不重排存储盘，不改变 GT 多方块结构检查，也不保证达到特定 TPS。
 
 仅适配 Minecraft 1.7.10 的 **AE2 rv3-beta-695-GTNH**。流体与二合一接口路径按 **AE2FC 1.4.120-gtnh** 验证。默认检查模式仍会执行模拟提取，并产生额外日志。请先在存档副本上验证。
+
+## v6 · AE2、GregTech 与 AE2FC
+
+[v6 说明、开关和回滚](v6/README.md) · [离线测试](v6/tests/)
+
+本版优化 AE2 库存通知、GT 的 ME 物品输入总线、空闲多方块检查和覆盖板遍历，并复用 AE2FC 流体接口单次传输中的监视器。仅适用于 GTNH 2.8.4，GregTech 5.09.51.482。原有 v4、v5 构建脚本生成中间文件，安装时只使用 v6/build/candidate 中的三个同名替换包。客户端保持原版。
+
+从干净的源码目录构建，准备 Bash、Python 3.10+、JDK 25 和 Java 17。下方示例使用 Linux PrismLauncher 布局，按需修改 P、M 和 JAVA17。停服备份后再替换，先在存档副本验证。
+
+```bash
+export P="$HOME/.local/share/PrismLauncher"
+export M="$P/instances/GT_New_Horizons_2.8.4_Java_17-25/.minecraft/mods"
+export JAVA17=/usr/lib/jvm/java-17-openjdk/bin/java
+export PATH="$P/java/java-runtime-epsilon/bin:$PATH"
+python3 build.py --jdk "$P/java/java-runtime-epsilon" --mods "$M" --libraries "$P/libraries" --test
+bash terminal/check.sh "$M/ae2fc-1.4.120-gtnh.jar" build
+bash v6/candidate.sh
+```
 
 ## v5 新增 AE2FC 流体样板终端优化
 
