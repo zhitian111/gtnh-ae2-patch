@@ -1,8 +1,20 @@
-# GTNH AE2 Patch v6
+# GTNH AE2 Patch v7
 
 [中文](README.md) · [License](LICENSE)
 
 Experimental server-side patch generator for **GT New Horizons 2.8.4**, Minecraft 1.7.10, AE2 rv3-beta-695-GTNH and AE2FC 1.4.120-gtnh. It targets repeated inventory scans during automatic crafting. It does not change storage layouts or GregTech structure checks.
+
+## v7 · Wireless crafting and pinned items
+
+[Source](v7/Upgrade.java) · [Build and rollback notes in Chinese](v7/README.md)
+
+The AE2FC item monitor now batches background changes every eight ticks, including wireless crafting and both fluid pattern variants. Changes attributed to the viewer get priority. Stable pins trigger fewer full synchronizations. In an offline test with 400 consecutive ticks of changes, the wireless window requested 50 lists instead of 400. Measure tick time separately on your server.
+
+**Upgrading from v6 only requires replacing the server AE2FC jar.** For a first build, run the v6 steps below, keep its AE2 and GregTech outputs, then run the following command at the repository root. Install the AE2FC jar printed on the last line in place of the v6 AE2FC output. Keep one jar per mod and leave clients unchanged.
+
+```bash
+bash v7/build.sh
+```
 
 ## v6 · AE2, GregTech and AE2FC
 
